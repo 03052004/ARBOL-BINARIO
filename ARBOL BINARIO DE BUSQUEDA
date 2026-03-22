@@ -1,0 +1,279 @@
+using System; // Importa la librería básica para entrada/salida (Console)
+
+// Clase que representa un nodo del árbol
+class Nodo
+{
+    public int Valor; // Guarda el valor del nodo
+    public Nodo Izquierdo; // Referencia al hijo izquierdo
+    public Nodo Derecho; // Referencia al hijo derecho
+
+    // Constructor del nodo
+    public Nodo(int valor)
+    {  
+        Valor = valor; // Asigna el valor recibido
+        Izquierdo = Derecho = null; // Inicializa los hijos como vacíos
+    }
+}
+
+// Clase del Árbol Binario de Búsqueda
+class ArbolBST
+{
+    private Nodo raiz; // Nodo raíz del árbol
+
+    // Método para insertar un valor
+    public void Insertar(int valor)
+    {
+        raiz = InsertarRec(raiz, valor); // Llama al método recursivo
+    }
+
+    // Método recursivo de inserción
+    private Nodo InsertarRec(Nodo nodo, int valor)
+    {
+        if (nodo == null) // Si el nodo está vacío
+            return new Nodo(valor); // Crea un nuevo nodo
+
+        if (valor < nodo.Valor) // Si el valor es menor
+            nodo.Izquierdo = InsertarRec(nodo.Izquierdo, valor); // Va a la izquierda
+        else if (valor > nodo.Valor) // Si es mayor
+            nodo.Derecho = InsertarRec(nodo.Derecho, valor); // Va a la derecha
+
+        return nodo; // Retorna el nodo actualizado
+    }
+
+    // Método para buscar un valor
+    public bool Buscar(int valor)
+    {
+        return BuscarRec(raiz, valor); // Llama al método recursivo
+    }
+
+    // Método recursivo de búsqueda
+    private bool BuscarRec(Nodo nodo, int valor)
+    {
+        if (nodo == null) // Si no existe
+            return false; // No se encontró
+
+        if (valor == nodo.Valor) // Si coincide
+            return true; // Se encontró
+
+        if (valor < nodo.Valor) // Si es menor
+            return BuscarRec(nodo.Izquierdo, valor); // Busca a la izquierda
+        else
+            return BuscarRec(nodo.Derecho, valor); // Busca a la derecha
+    }
+
+    // Método para eliminar un valor
+    public void Eliminar(int valor)
+    {
+        raiz = EliminarRec(raiz, valor); // Llama al método recursivo
+    }
+
+    // Método recursivo de eliminación
+    private Nodo EliminarRec(Nodo nodo, int valor)
+    {
+        if (nodo == null) return nodo; // Si no existe, retorna
+
+        if (valor < nodo.Valor) // Si es menor
+            nodo.Izquierdo = EliminarRec(nodo.Izquierdo, valor); // Busca a la izquierda
+        else if (valor > nodo.Valor) // Si es mayor
+            nodo.Derecho = EliminarRec(nodo.Derecho, valor); // Busca a la derecha
+        else // Si encontró el nodo a eliminar
+        {
+            if (nodo.Izquierdo == null) // Si no tiene hijo izquierdo
+                return nodo.Derecho; // Retorna el derecho
+            else if (nodo.Derecho == null) // Si no tiene hijo derecho
+                return nodo.Izquierdo; // Retorna el izquierdo
+
+            // Si tiene ambos hijos
+            nodo.Valor = Minimo(nodo.Derecho); // Reemplaza con el menor del subárbol derecho
+            nodo.Derecho = EliminarRec(nodo.Derecho, nodo.Valor); // Elimina el duplicado
+        }
+
+        return nodo; // Retorna el nodo actualizado
+    }
+
+    // Recorrido Inorden
+    public void InOrden()
+    {
+        InOrdenRec(raiz); // Llama al método recursivo
+        Console.WriteLine(); // Salto de línea
+    }
+
+    private void InOrdenRec(Nodo nodo)
+    {
+        if (nodo != null)
+        {
+            InOrdenRec(nodo.Izquierdo); // Izquierda
+            Console.Write(nodo.Valor + " "); // Raíz
+            InOrdenRec(nodo.Derecho); // Derecha
+        }
+    }
+
+    // Recorrido Preorden
+    public void PreOrden()
+    {
+        PreOrdenRec(raiz);
+        Console.WriteLine();
+    }
+
+    private void PreOrdenRec(Nodo nodo)
+    {
+        if (nodo != null)
+        {
+            Console.Write(nodo.Valor + " "); // Raíz
+            PreOrdenRec(nodo.Izquierdo); // Izquierda
+            PreOrdenRec(nodo.Derecho); // Derecha
+        }
+    }
+
+    // Recorrido Postorden
+    public void PostOrden()
+    {
+        PostOrdenRec(raiz);
+        Console.WriteLine();
+    }
+
+    private void PostOrdenRec(Nodo nodo)
+    {
+        if (nodo != null)
+        {
+            PostOrdenRec(nodo.Izquierdo); // Izquierda
+            PostOrdenRec(nodo.Derecho); // Derecha
+            Console.Write(nodo.Valor + " "); // Raíz
+        }
+    }
+
+    // Método para obtener el mínimo desde un nodo
+    public int Minimo(Nodo nodo)
+    {
+        while (nodo.Izquierdo != null) // Mientras haya nodos a la izquierda
+            nodo = nodo.Izquierdo; // Avanza
+        return nodo.Valor; // Retorna el menor valor
+    }
+
+    // Obtener el mínimo del árbol
+    public int ObtenerMinimo()
+    {
+        if (raiz == null) throw new Exception("Árbol vacío"); // Validación
+        return Minimo(raiz);
+    }
+
+    // Obtener el máximo del árbol
+    public int ObtenerMaximo()
+    {
+        Nodo actual = raiz;
+
+        if (actual == null) throw new Exception("Árbol vacío");
+
+        while (actual.Derecho != null) // Mientras haya nodos a la derecha
+            actual = actual.Derecho;
+
+        return actual.Valor; // Retorna el mayor valor
+    }
+
+    // Calcular altura del árbol
+    public int Altura()
+    {
+        return AlturaRec(raiz);
+    }
+
+    private int AlturaRec(Nodo nodo)
+    {
+        if (nodo == null)
+            return -1; // Altura de árbol vacío
+
+        int izquierda = AlturaRec(nodo.Izquierdo); // Altura izquierda
+        int derecha = AlturaRec(nodo.Derecho); // Altura derecha
+
+        return Math.Max(izquierda, derecha) + 1; // Mayor + 1
+    }
+
+    // Limpiar el árbol
+    public void Limpiar()
+    {
+        raiz = null; // Elimina referencia a todos los nodos
+    }
+}
+
+// Clase principal
+class Program
+{
+    static void Main()
+    {
+        ArbolBST arbol = new ArbolBST(); // Crea el árbol
+        int opcion, valor; // Variables para menú
+
+        do
+        {
+            // Menú
+            Console.WriteLine("\n--- MENÚ BST ---");
+            Console.WriteLine("1. Insertar");
+            Console.WriteLine("2. Buscar");
+            Console.WriteLine("3. Eliminar");
+            Console.WriteLine("4. Inorden");
+            Console.WriteLine("5. Preorden");
+            Console.WriteLine("6. Postorden");
+            Console.WriteLine("7. Mínimo");
+            Console.WriteLine("8. Máximo");
+            Console.WriteLine("9. Altura");
+            Console.WriteLine("10. Limpiar árbol");
+            Console.WriteLine("0. Salir");
+            Console.Write("Seleccione opción: ");
+
+            opcion = int.Parse(Console.ReadLine()); // Lee opción
+
+            switch (opcion)
+            {
+                case 1:
+                    Console.Write("Ingrese valor: ");
+                    valor = int.Parse(Console.ReadLine());
+                    arbol.Insertar(valor); // Inserta
+                    break;
+
+                case 2:
+                    Console.Write("Buscar valor: ");
+                    valor = int.Parse(Console.ReadLine());
+                    Console.WriteLine(arbol.Buscar(valor) ? "Encontrado" : "No encontrado");
+                    break;
+
+                case 3:
+                    Console.Write("Eliminar valor: ");
+                    valor = int.Parse(Console.ReadLine());
+                    arbol.Eliminar(valor); // Elimina
+                    break;
+
+                case 4:
+                    Console.Write("Inorden: ");
+                    arbol.InOrden(); // Muestra recorrido
+                    break;
+
+                case 5:
+                    Console.Write("Preorden: ");
+                    arbol.PreOrden();
+                    break;
+
+                case 6:
+                    Console.Write("Postorden: ");
+                    arbol.PostOrden();
+                    break;
+
+                case 7:
+                    Console.WriteLine("Mínimo: " + arbol.ObtenerMinimo());
+                    break;
+
+                case 8:
+                    Console.WriteLine("Máximo: " + arbol.ObtenerMaximo());
+                    break;
+
+                case 9:
+                    Console.WriteLine("Altura: " + arbol.Altura());
+                    break;
+
+                case 10:
+                    arbol.Limpiar();
+                    Console.WriteLine("Árbol limpiado");
+                    break;
+            }
+
+        } while (opcion != 0); // Repite hasta salir
+    }
+}
